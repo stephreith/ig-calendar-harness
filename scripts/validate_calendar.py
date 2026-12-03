@@ -14,6 +14,7 @@ Options:
   --last-location   Location of last month's final post (from the process log)
   --last-type       Content type of last month's final post (from the process log)
   --briefing        Briefing folder (default ig-calendar/briefing)
+  --memory          Memory folder (default ig-calendar/memory); its pending-topics.csv counts as used
   --post-days       Post days (default Tue,Thu)
 
 Exit code 0 when every scripted check passes, 1 otherwise. Output is JSON.
@@ -75,6 +76,17 @@ def load_past_topics(path: Path) -> list[str]:
     lines = [ln for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")]
     rows = list(csv.DictReader(lines))
     return [r.get("topic", "").strip() for r in rows if r.get("topic", "").strip()]
+
+
+def load_pending_topics(path: Path, exclude_month: str = "") -> list[str]:
+    """Topics from memory/pending-topics.csv: planned in earlier runs but not yet promoted to
+    past-topics.csv. They count as used. Rows for the month being planned are left out, so a
+    rerun of the same month is not checked against itself."""
+    if not path.exists():
+        return []
+    rows = list(csv.DictReader(path.read_text(encoding="utf-8").splitlines()))
+    return [r.get("topic", "").strip() for r in rows
+            if r.get("topic", "").strip() and r.get("month", "").strip() != exclude_month]
 
 
 def load_events(path: Path) -> list[dict]:
@@ -141,7 +153,8 @@ def read_rows(source: str) -> list[dict]:
 
 # ---------------------------------------------------------------- the checks
 
-def check(rows, year, month, post_days, past_topics, events, profile, last_location, last_type):
+def check(rows, year, month, post_days, past_topics, events, profile, last_location, last_type,
+          pending_topics=None):
     q = {f"q{i}": [] for i in range(1, 11)}
     warnings = []
     plan = plan_month(year, month, post_days)
@@ -231,8 +244,9 @@ def check(rows, year, month, post_days, past_topics, events, profile, last_locat
         if loc in LOCATIONS and loc != want:
             fail("q5", i, f"rotation expects {want}, found {loc}")
 
-    # Q6: topics new within the sheet and against past-topics.csv
-    past = [(t, norm(t)) for t in past_topics]
+    # Q6: topics new within the sheet and against past-topics.csv and pending-topics.csv
+    used_topics = list(past_topics) + list(pending_topics or [])
+    past = [(t, norm(t)) for t in used_topics]
     seen: list[tuple[int, str]] = []
     for i, r in enumerate(rows):
         topic = norm(r.get("Topic", ""))
@@ -247,6 +261,23 @@ def check(rows, year, month, post_days, past_topics, events, profile, last_locat
                 fail("q6", i, f"repeats the topic in row {j + 2}")
                 break
         seen.append((i, topic))
+
+    # Q6 (events): an event from local-events.md is used once, ever. Not twice in this month, and
+    # not if an earlier month's topic (past-topics.csv or pending-topics.csv) already used it.
+    event_names = sorted({e["event"] for e in events})
+    used_before = {name: t for t in used_topics for name in event_names if event_mentioned(name, t)}
+    first_row: dict[str, int] = {}
+    for i, r in enumerate(rows):
+        text = f"{r.get('Topic', '')} {r.get('Hook', '')}"
+        for name in event_names:
+            if not event_mentioned(name, text):
+                continue
+            if name in used_before:
+                fail("q6", i, f"event {name!r} was already used in an earlier month: {used_before[name]!r}")
+            if name in first_row:
+                fail("q6", i, f"event {name!r} is already used in row {first_row[name] + 2}")
+            else:
+                first_row[name] = i
 
     # Q7: hooks under 10 words
     for i, r in enumerate(rows):
@@ -328,6 +359,7 @@ def main(argv=None) -> int:
     ap.add_argument("--month", required=True, help="month planned, YYYY-MM")
     ap.add_argument("--calendar", required=True, help="CSV path, or - for stdin")
     ap.add_argument("--briefing", default="ig-calendar/briefing")
+    ap.add_argument("--memory", default="ig-calendar/memory")
     ap.add_argument("--last-location", default="")
     ap.add_argument("--last-type", default="")
     ap.add_argument("--post-days", default="Tue,Thu")
@@ -343,7 +375,8 @@ def main(argv=None) -> int:
     report = check(rows, year, month, parse_post_days(args.post_days),
                    load_past_topics(b / "past-topics.csv"), load_events(b / "local-events.md"),
                    load_profile_lists(b / "business-profile.md"),
-                   args.last_location.strip(), args.last_type.strip())
+                   args.last_location.strip(), args.last_type.strip(),
+                   pending_topics=load_pending_topics(Path(args.memory) / "pending-topics.csv", args.month))
     print(json.dumps(report, indent=2, ensure_ascii=False))
     return 0 if report["scripted_checks"] == "pass" else 1
 

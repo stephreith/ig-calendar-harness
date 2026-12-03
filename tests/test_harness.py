@@ -155,6 +155,34 @@ class Validator(unittest.TestCase):
         rows[3]["Topic"] = rows[0]["Topic"]
         self.assertTrue(failures(run_check(rows), "q6"))
 
+    def test_event_used_in_earlier_month_fails(self):
+        # Feb 2027 demo: January's pending topics already used the ice rink.
+        rows = example_rows()
+        rows[2]["Topic"] = "Can-Am Days, Mar 15-21: where to watch from Turtle Landing"
+        jan = ["How to plan a skating night at the MetroParks Ice Rink at RiverScape from The Flyer",
+               "Can-Am Days weekend from Turtle Landing"]
+        r = vc.check(rows, 2027, 3, [1, 3], [], vc.load_events(BRIEFING / "local-events.md"),
+                     {"never_publish": [], "competitors": []}, "", "", pending_topics=jan)
+        self.assertTrue(any("earlier month" in f["reason"] for f in failures(r, "q6")))
+        # the same event in past-topics.csv fails too
+        self.assertTrue(failures(run_check(rows, past=jan[1:]), "q6"))
+        # and with no earlier use it passes
+        self.assertFalse(failures(run_check(rows), "q6"))
+
+    def test_event_twice_in_month_fails(self):
+        rows = example_rows()
+        rows[0]["Topic"] = "Can-Am Days, Mar 15-21: where to watch from Turtle Landing"
+        rows[3]["Topic"] = "Back from Can-Am Days at Sunny Beach Retreat: fireplace or balcony?"
+        reasons = [f["reason"] for f in failures(run_check(rows), "q6")]
+        self.assertTrue(any("already used in row 2" in x for x in reasons), reasons)
+
+    def test_pending_topics_skip_the_month_being_planned(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "pending-topics.csv"
+            f.write_text("month,topic,location,content_type\n2027-01,Jan topic,Dayton,Story\n"
+                         "2027-02,Feb topic,Dayton,Story\n")
+            self.assertEqual(vc.load_pending_topics(f, "2027-02"), ["Jan topic"])
+
     def test_wrong_weekday_and_missing_day_fail(self):
         rows = example_rows()
         rows[0]["Date"] = "Wed, Mar 2, 2027"

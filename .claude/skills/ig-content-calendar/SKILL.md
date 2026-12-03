@@ -74,6 +74,9 @@ One topic per post date, in date order.
 - Location: rotate Myrtle Beach, San Antonio, Dayton, starting after last month's final location
   (start at Myrtle Beach if there is none). Never the same location twice in a row.
 - Skip any topic in past-topics.csv, pending-topics.csv, or already on Instagram.
+- Use each event once, ever (owner rule, 2026-12-03): never an event that a topic in past-topics.csv
+  or pending-topics.csv already names (an event listed in two months, like the ice rink, counts once),
+  and never the same event in two rows of this month. The validator's Q6 enforces this.
 - Each topic names a place, a number, a property nickname or feature, or a confirmed event from
   local-events.md. Never use an estimated event.
 - Use property nicknames and neighborhoods only.
