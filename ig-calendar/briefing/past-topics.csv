@@ -1,0 +1,3 @@
+# Every topic already used. Seed from the posts already on @sunnydaystays (source=instagram);
+# the agent never edits this file. New topics arrive from memory/pending-topics.csv when the owner approves a month.
+month,topic,location,source
