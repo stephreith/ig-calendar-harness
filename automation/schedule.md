@@ -9,25 +9,28 @@ The cron fires on the 27th to the 30th. Step 0 of the skill runs
 so the skill does its work once a month, on the true second-to-last day, February included.
 (`tests/test_harness.py` checks this for every month of 2027 and 2028.)
 
-## Option A: Claude scheduled task (recommended)
+## How it is set up: a Claude scheduled task
 
-1. Push this folder to a private GitHub repository.
-2. In Claude Code on the web, create a scheduled task on that repository:
-   - Schedule: `0 18 27-30 * *`, time zone America/New_York
-   - Prompt: `/ig-content-calendar next-month`
-   - Model: Claude Sonnet 5.5
-3. Connect the Google Drive / Sheets connector to the task, limited to the **Content Calendars** folder.
-4. Add the environment variables `IG_USER_ID` and `IG_ACCESS_TOKEN` (an `instagram_basic` token only;
-   never `instagram_content_publish`).
-5. The run's final reply is the owner message (sheet link, verdict, proposed rules). It arrives as
-   the scheduled task's notification. Nothing else is sent.
+This is the live setup (created 2026-12-02).
 
-## Option B: cron on your own computer
+- **Scheduled task:** "Sunny Day Stays Instagram calendar (monthly)" in the Claude project
+  "Final Project Harness - Automate Blog Posts".
+- **Schedule:** `0 18 27-30 * *`, time zone America/New_York.
+- **Each run:** starts a new thread in the project. It attaches and clones this repository
+  (stephreith/ig-calendar-harness), runs the gate, then follows `/ig-content-calendar next-month`.
+  Drafting uses Claude Sonnet 5.5 and the checker uses Claude Haiku 5.5.
+- **Google Drive:** the run uses the project's Google Drive connector. It uploads the calendar as a two-tab
+  workbook ("Calendar" and "Check") into the **Content Calendars** folder, where Drive converts it to a
+  Google Sheet. Keep Google Drive connected to the project.
+- **Instagram (optional):** to check published posts for repeats, add `IG_USER_ID` and `IG_ACCESS_TOKEN`
+  (an `instagram_basic` token only, never `instagram_content_publish`) to the project's environment.
+  Without them the run skips that check and says so.
+- **Memory:** the run commits `ig-calendar/runs/`, `ig-calendar/memory/` and any auto-confirmed events
+  back to `main`.
+- **Owner message:** the run's final reply is the one message to the owner. It includes the sheet link, the
+  verdict, auto-confirmed events and proposed rules. It arrives as a push notification.
 
-```cron
-CRON_TZ=America/New_York
-0 18 27-30 * * cd /path/to/ig-calendar-harness && claude -p "/ig-content-calendar next-month" --model claude-sonnet-5-5 >> ig-calendar/runs/cron.log 2>&1
-```
+To pause or change it, open the scheduled task in Claude, or ask in the project.
 
 ## Manual runs
 

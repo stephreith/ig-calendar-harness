@@ -49,7 +49,7 @@ Rules are enforced in code where they can be, and left to the model only where t
 4. Replace `example-calendar.csv` with one month you have approved, when you have one (keep its first line).
 5. Create the **Content Calendars** folder in Google Drive and connect the Google Drive/Sheets connector.
 6. Set `IG_USER_ID` and `IG_ACCESS_TOKEN` (read-only `instagram_basic` token).
-7. Schedule it: see `automation/schedule.md`.
+7. Scheduling is already set up as a Claude scheduled task; see `automation/schedule.md`.
 
 Try it without waiting for the end of the month: `/ig-content-calendar next-month --force`.
 
