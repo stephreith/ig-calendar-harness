@@ -175,6 +175,4 @@ The agent never names or criticizes these, or any other rental. The validator bl
 - Big Fish Rentals
 - Chillax Properties
 - Stay SA Historic Vacation Rentals
-- Stay SA
 - iTrip San Antonio
-- iTrip
