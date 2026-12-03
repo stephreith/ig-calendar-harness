@@ -29,7 +29,8 @@ Rules are enforced in code where they can be, and left to the model only where t
 | All 8 columns, Status "Planned", valid Format | Q2 (+ Q9) |
 | Content types rotate, never 3 in a row | Q4 (strict order reported as a warning) |
 | Locations rotate MB → SA → Dayton from last month's final post | Q5, using `memory_tools.py last-run` |
-| No repeated topic (in month, past-topics, near-duplicates) | Q6 (fuzzy match ≥ 0.88) |
+| No repeated topic (in month, past-topics, pending-topics, near-duplicates) | Q6 (fuzzy match ≥ 0.88) |
+| Each event used once, ever (not twice in a month, not again in a later month) | Q6 (event names from local-events.md, checked against past and pending topics) |
 | Hooks under 10 words | Q7 |
 | Event names and dates only from local-events.md, and only `confirmed` events (owner rule) | Q8 |
 | No prices, discounts, availability, ratings, street addresses, competitor names | Q9 (scripted part); generic topics and house rules are judged by the model |
@@ -59,12 +60,13 @@ Try it without waiting for the end of the month: `/ig-content-calendar next-mont
 python3 -m unittest discover -s tests -v
 ```
 
-26 tests cover the gate, the month math, every scripted checker question, and the memory tools.
+31 tests cover the gate, the month math, every scripted checker question, and the memory tools.
 
 ## Owner changes to the design
 
 - 2026-12-01: only `confirmed` events are used; estimated events are skipped.
 - 2026-12-02: the agent auto-confirms an estimated event when its official site posts the dates.
+- 2026-12-03: an event is never repeated, within a month or across months.
 
 ## Defaults I chose where the design left a gap
 
