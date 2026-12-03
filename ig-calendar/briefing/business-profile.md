@@ -25,7 +25,7 @@ Where the site gives two numbers, the lower one is used and marked "(site confli
 | Nickname (safe to post) | Where (safe to post) | Sleeps | Key features | Pets |
 |---|---|---|---|---|
 | Turtle Landing | the Caravelle resort | 8 | 1 BR / 1 BA (owner-confirmed); oceanfront with ocean views, steps from the beach; arcade machine; home theater; games and board games; deck with outdoor dining | No dogs allowed |
-| Sunny Beach Retreat | Sand Dunes resort | 10 (site conflict: 10 vs 14) | 3 BR / 2 BA condo (owner-confirmed); oceanfront with ocean views, steps from the beach; fireplace; balcony; king suite with ensuite; bunk room (two twin-over-full bunks); washer/dryer; workspace | No dogs allowed |
+| Sunny Beach Retreat | Sand Dunes resort | 14 | 3 BR / 2 BA condo (owner-confirmed); oceanfront with ocean views, steps from the beach; fireplace; balcony; king suite with ensuite; bunk room (two twin-over-full bunks); washer/dryer; workspace | No dogs allowed |
 
 ### San Antonio, TX
 
