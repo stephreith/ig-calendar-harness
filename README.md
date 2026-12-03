@@ -1,4 +1,4 @@
-# Instagram Content Calendar Agent: harness
+# Instagram Content Calendar Agent: Harness
 
 Built from *Content Calendar Design*. On the second-to-last day of each month it plans next month's
 Instagram posts for Sunny Day Stays (Myrtle Beach, San Antonio, Dayton), writes them to a new Google
